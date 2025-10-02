@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI - Study Planner</title>
+  <style>
+    body {
+      background-color: #E6E6FA; /* light violet */
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .box {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+    }
+    input, button, textarea, select {
+      margin-top: 15px;
+      padding: 10px;
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #9370DB;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #7A5DC7;
+    }
+    .hidden {
+      display: none;
+    }
+    .back-arrow {
+      text-align: left;
+      cursor: pointer;
+      font-size: 20px;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+    .sticker-btn {
+      font-size: 24px;
+      margin: 5px;
+      cursor: pointer;
+    }
+    #outputSchedule {
+      white-space: pre-wrap;
+      background-color: #f5f5f5;
+      padding: 10px;
+      margin-top: 15px;
+      border-radius: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="box" id="app">
+    <div id="welcome">
+      <h1>AI</h1>
+      <p>Your journey to effortlessly organize your study schedule.</p>
+      <button onclick="showLogin()">Let's Get Started</button>
+    </div>
+
+    <div id="login" class="hidden">
+      <h2>Login</h2>
+      <input type="text" id="nameInput" placeholder="Enter your name" />
+      <label><input type="checkbox" id="isStudent"> I am a student</label>
+      <button onclick="checkLogin()">Continue</button>
+    </div>
+
+    <div id="goal1" class="hidden">
+      <h2>Hi <span id="userName"></span>!</h2>
+      <p>What's your goal?</p>
+      <input type="text" id="goalInput1" placeholder="e.g., Study smarter, finish syllabus" />
+      <button onclick="nextGoal()">Next</button>
+    </div>
+
+    <div id="goal2" class="hidden">
+      <p>What are your specific goals?</p>
+      <input type="text" id="goalInput2" placeholder="e.g., Math, Science revision, etc." />
+      <button onclick="showPlannerOptions()">Continue</button>
+    </div>
+
+    <div id="planner" class="hidden">
+      <h2>Create Your Planner</h2>
+      <button onclick="manualPlanner()">Create Manually</button>
+      <button onclick="chatgptHelp()">Take Help from ChatGPT</button>
+    </div>
+  </div>
+</div>
+
+<div id="manualPlannerPage" class="hidden" style="background-color: #FFDDEE; padding: 30px; min-height: 100vh;">
+  <div class="box" style="width: 90%; max-width: 600px; background: #fff0f5; margin: auto;">
+
+  <span class="back-arrow" onclick="goBackToOptions()">⬅ Back</span>
+    <h2>Prepare Your Today's Schedule</h2>
+    <textarea id="plannerText" rows="6" placeholder="Start typing your plan here..."></textarea>
+
+    <label style="margin-top:15px; display:block;">Choose a background template:</label>
+    <select onchange="changeBackground(this.value)">
+      <option value="#FFDDEE">Light Pink</option>
+      <option value="#E0FFFF">Sky Blue</option>
+      <option value="#FFFACD">Pastel Yellow</option>
+    </select>
+
+    <label style="margin-top:15px; display:block;">Add Cute Stickers:</label>
+    <div>
+      <span class="sticker-btn" onclick="addSticker('🐻')">🐻</span>
+      <span class="sticker-btn" onclick="addSticker('🌸')">🌸</span>
+      <span class="sticker-btn" onclick="addSticker('🎀')">🎀</span>
+      <span class="sticker-btn" onclick="addSticker('🍓')">🍓</span>
+      <span class="sticker-btn" onclick="addSticker('✨')">✨</span>
+      <span class="sticker-btn" onclick="addSticker('💖')">💖</span>
+    </div>
+
+    <label style="margin-top:15px; display:block;">Other Customizations:</label>
+    <input type="text" placeholder="e.g., Add motivational quotes" />
+    <input type="text" placeholder="e.g., Set reminder alerts" />
+  </div>
+</div>
+
+<script>
+  function showLogin() {
+    toggleScreens('welcome', 'login');
+  }
+
+  function checkLogin() {
+    const name = document.getElementById('nameInput').value;
+    const isStudent = document.getElementById('isStudent').checked;
+    if (!name || !isStudent) {
+      alert("Please enter your name and confirm you are a student.");
+      return;
+    }
+    document.getElementById('userName').textContent = name;
+    toggleScreens('login', 'goal1');
+  }
+
+  function nextGoal() {
+    toggleScreens('goal1', 'goal2');
+  }
+
+  function showPlannerOptions() {
+    toggleScreens('goal2', 'planner');
+  }
+
+  function manualPlanner() {
+    document.getElementById('app').classList.add('hidden');
+    document.getElementById('manualPlannerPage').classList.remove('hidden');
+  }
+
+  function chatgptHelp() {
+    const goal1 = document.getElementById('goalInput1').value;
+    const goal2 = document.getElementById('goalInput2').value;
+    const prompt = `Generate a study plan for someone whose general goal is "${goal1}" and specific goals are "${goal2}".`;
+    alert("ChatGPT is generating a plan based on: " + prompt);
+    // Placeholder: Add OpenAI API integration here to actually get a response
+  }
+
+  function goBackToOptions() {
+    document.getElementById('manualPlannerPage').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    toggleScreens(null, 'planner');
+  }
+
+  function toggleScreens(hideId, showId) {
+    if (hideId) document.getElementById(hideId).classList.add('hidden');
+    document.getElementById(showId).classList.remove('hidden');
+  }
+
+  function changeBackground(color) {
+    document.getElementById('manualPlannerPage').style.backgroundColor = color;
+  }
+
+  function addSticker(sticker) {
+    const textarea = document.getElementById('plannerText');
+    textarea.value += ` ${sticker}`;
+  }
+</script>
+</body>
+</html>
